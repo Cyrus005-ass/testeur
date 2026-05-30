@@ -1,0 +1,14 @@
+{
+  "name": "proofloop/app",
+  "description": "Forge is a premium SaaS feedback collection platform built with PHP, PostgreSQL, Tailwind CSS, and vanilla JavaScript.",
+  "type": "project",
+  "require": {
+    "php": "^8.0",
+    "dompdf/dompdf": "^2.0",
+    "phpmailer/phpmailer": "^6.10"
+  },
+  "config": {
+    "sort-packages": true,
+    "optimize-autoloader": true
+  }
+}
