@@ -3,7 +3,6 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_auth();
 
-$db = Database::get();
 $activePage = 'campaigns';
 $campaign = owned_campaign($_GET['id'] ?? '');
 
@@ -12,15 +11,22 @@ if (!$campaign) {
     redirect_to('campaigns/index.php');
 }
 
-$links = $db->prepare('SELECT * FROM invitations WHERE campaign_id = :campaign_id ORDER BY created_at DESC LIMIT 6');
-$links->execute(['campaign_id' => $campaign['id']]);
-$invitations = $links->fetchAll();
+if (is_mock_user()) {
+    $invitations = array_slice(mock_invitations($campaign['id']), 0, 6);
+    $feedbacks = mock_feedbacks($campaign['id']);
+} else {
+    $db = Database::get();
+    $links = $db->prepare('SELECT * FROM invitations WHERE campaign_id = :campaign_id ORDER BY created_at DESC LIMIT 6');
+    $links->execute(['campaign_id' => $campaign['id']]);
+    $invitations = $links->fetchAll();
 
-$feedbackQuery = $db->prepare('SELECT * FROM feedbacks WHERE campaign_id = :campaign_id ORDER BY submitted_at DESC');
-$feedbackQuery->execute(['campaign_id' => $campaign['id']]);
-$feedbacks = $feedbackQuery->fetchAll();
+    $feedbackQuery = $db->prepare('SELECT * FROM feedbacks WHERE campaign_id = :campaign_id ORDER BY submitted_at DESC');
+    $feedbackQuery->execute(['campaign_id' => $campaign['id']]);
+    $feedbacks = $feedbackQuery->fetchAll();
+}
 
 $pageTitle = $campaign['name'];
+$bodyClass = 'dashboard-page';
 include __DIR__ . '/../templates/header.php';
 ?>
 

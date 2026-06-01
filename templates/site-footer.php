@@ -13,7 +13,7 @@
       <div class="footer-column">
         <strong><?= tr('Explore', 'Explorer') ?></strong>
         <div class="footer-links">
-          <a href="<?= base_url() ?>#features"><?= tr('Product', 'Produit') ?></a>
+          <a href="<?= base_url() ?>#product"><?= tr('Product', 'Produit') ?></a>
           <a href="<?= base_url() ?>#workflow"><?= tr('Workflow', 'Parcours') ?></a>
           <a href="<?= base_url() ?>#proof"><?= tr('Outputs', 'Livrables') ?></a>
           <a href="<?= base_url() ?>#pricing"><?= tr('Pricing', 'Tarifs') ?></a>

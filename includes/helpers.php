@@ -122,10 +122,11 @@ function generate_token(int $bytes = 32): string
 
 function csrf_token(string $context = 'default'): string
 {
-    $token = generate_token(16);
-    $_SESSION['csrf'][$context] = $token;
+    if (!isset($_SESSION['csrf'][$context])) {
+        $_SESSION['csrf'][$context] = generate_token(16);
+    }
 
-    return $token;
+    return $_SESSION['csrf'][$context];
 }
 
 function csrf_field(string $context = 'default'): string
@@ -159,11 +160,20 @@ function validate_email_address(?string $value): bool
 
 function validate_http_url(?string $value): bool
 {
-    if ($value === null || trim($value) === '') {
+    $url = trim((string) $value);
+
+    if ($url === '') {
         return true;
     }
 
-    return filter_var(trim($value), FILTER_VALIDATE_URL) !== false;
+    if (filter_var($url, FILTER_VALIDATE_URL) === false) {
+        return false;
+    }
+
+    $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+    $host = parse_url($url, PHP_URL_HOST);
+
+    return in_array($scheme, ['http', 'https'], true) && is_string($host) && $host !== '';
 }
 
 function store_uploaded_image(array $file): ?string

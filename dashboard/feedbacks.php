@@ -3,19 +3,25 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_auth();
 
-$db = Database::get();
 $activePage = 'feedbacks';
-$statement = $db->prepare('
+
+if (is_mock_user()) {
+    $feedbacks = mock_feedbacks();
+} else {
+    $db = Database::get();
+    $statement = $db->prepare('
     SELECT f.*, c.name AS campaign_name
     FROM feedbacks f
     JOIN campaigns c ON c.id = f.campaign_id
     WHERE c.user_id = :user_id
     ORDER BY f.submitted_at DESC
 ');
-$statement->execute(['user_id' => current_user_id()]);
-$feedbacks = $statement->fetchAll();
+    $statement->execute(['user_id' => current_user_id()]);
+    $feedbacks = $statement->fetchAll();
+}
 
 $pageTitle = tr('Feedback', 'Retours');
+$bodyClass = 'dashboard-page';
 include __DIR__ . '/../templates/header.php';
 ?>
 

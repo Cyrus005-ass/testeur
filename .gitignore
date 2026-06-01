@@ -1,4 +1,6 @@
 /vendor/
+/.env
+/.tools/
 
 /uploads/*
 !/uploads/index.html

@@ -3,7 +3,6 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_auth();
 
-$db = Database::get();
 $activePage = 'create';
 $errors = [];
 $selectedExpiration = sanitize_text($_POST['link_expiration_hours'] ?? (string) LINK_EXPIRY_HOURS);
@@ -35,6 +34,12 @@ if (is_post()) {
     }
 
     if (!$errors) {
+        if (is_mock_user()) {
+            flash('success', tr('Demo mode: campaign preview loaded.', 'Mode demo : apercu de campagne charge.'));
+            redirect_to('campaigns/view.php?id=mock-campaign-spring');
+        }
+
+        $db = Database::get();
         $insert = $db->prepare('INSERT INTO campaigns (user_id, name, description, demo_url, cover_image, link_expiration_hours) VALUES (:user_id, :name, :description, :demo_url, :cover_image, :link_expiration_hours) RETURNING id');
         $insert->execute([
             'user_id' => current_user_id(),
@@ -51,6 +56,7 @@ if (is_post()) {
 }
 
 $pageTitle = tr('Create campaign', 'Créer une campagne');
+$bodyClass = 'dashboard-page';
 include __DIR__ . '/../templates/header.php';
 $flash = ['type' => 'error', 'message' => implode(' ', $errors)];
 ?>

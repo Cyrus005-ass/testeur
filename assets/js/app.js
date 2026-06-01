@@ -125,39 +125,94 @@ function initImagePreview() {
 }
 
 function initMobileNav() {
-  const trigger = document.querySelector('[data-mobile-nav]');
-  const nav = document.getElementById('marketing-nav-links');
-  if (!trigger || !nav) return;
+  const triggers = document.querySelectorAll('[data-mobile-nav]');
+  if (!triggers.length) return;
 
-  const closeNav = () => {
+  const closeMenu = (trigger, nav) => {
     nav.classList.remove('is-open');
     trigger.setAttribute('aria-expanded', 'false');
   };
 
-  trigger.setAttribute('aria-expanded', 'false');
+  triggers.forEach((trigger) => {
+    const targetId = trigger.getAttribute('data-mobile-nav') || trigger.getAttribute('aria-controls') || 'marketing-nav-links';
+    const nav = document.getElementById(targetId);
+    if (!nav) return;
 
-  trigger.addEventListener('click', () => {
-    const isOpen = nav.classList.toggle('is-open');
-    trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', targetId);
+
+    trigger.addEventListener('click', () => {
+      const isOpen = nav.classList.toggle('is-open');
+      trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+      triggers.forEach((otherTrigger) => {
+        if (otherTrigger === trigger) return;
+        const otherTargetId = otherTrigger.getAttribute('data-mobile-nav') || otherTrigger.getAttribute('aria-controls');
+        const otherNav = otherTargetId ? document.getElementById(otherTargetId) : null;
+        if (otherNav) closeMenu(otherTrigger, otherNav);
+      });
+    });
+
+    nav.querySelectorAll('a, button[type="submit"]').forEach((item) => {
+      item.addEventListener('click', () => closeMenu(trigger, nav));
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!nav.classList.contains('is-open')) return;
+      if (nav.contains(event.target) || trigger.contains(event.target)) return;
+      closeMenu(trigger, nav);
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 960) closeMenu(trigger, nav);
+    });
   });
+}
 
-  nav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', closeNav);
-  });
+function initFixedNavbar() {
+  const navbar = document.querySelector('.navbar');
+  if (!navbar) return;
 
-  document.addEventListener('click', (event) => {
-    if (!nav.classList.contains('is-open')) return;
-    if (nav.contains(event.target) || trigger.contains(event.target)) return;
-    closeNav();
-  });
+  const sync = () => {
+    navbar.classList.toggle('is-scrolled', window.scrollY > 8);
+  };
 
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 960) closeNav();
+  sync();
+  window.addEventListener('scroll', sync, { passive: true });
+}
+
+function initReactiveCharts() {
+  document.querySelectorAll('[data-reactive-chart]').forEach((chart) => {
+    const value = chart.querySelector('.chart-live-value');
+    const change = chart.querySelector('.chart-live-change');
+    const insight = chart.querySelector('[data-chart-insight]');
+    const points = chart.querySelectorAll('[data-chart-point]');
+    if (!value || !change || !points.length) return;
+
+    const activate = (point) => {
+      points.forEach((item) => item.classList.toggle('is-active', item === point));
+      value.textContent = point.dataset.value || value.textContent;
+      change.textContent = point.dataset.change || change.textContent;
+      change.classList.toggle('is-up', point.dataset.trend === 'is-up');
+      change.classList.toggle('is-down', point.dataset.trend === 'is-down');
+      chart.classList.toggle('is-up', point.dataset.trend === 'is-up');
+      chart.classList.toggle('is-down', point.dataset.trend === 'is-down');
+      if (insight && point.dataset.insight) {
+        insight.textContent = point.dataset.insight;
+      }
+    };
+
+    points.forEach((point) => {
+      point.addEventListener('mouseenter', () => activate(point));
+      point.addEventListener('focus', () => activate(point));
+      point.addEventListener('click', () => activate(point));
+    });
   });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   Theme.init();
+  initFixedNavbar();
   initReveal();
   initThemeButtons();
   initClipboard();
@@ -165,4 +220,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initAlerts();
   initImagePreview();
   initMobileNav();
+  initReactiveCharts();
 });

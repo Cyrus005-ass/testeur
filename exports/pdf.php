@@ -9,10 +9,14 @@ if (!$campaign) {
     redirect_to('exports/index.php');
 }
 
-$db = Database::get();
-$feedbackQuery = $db->prepare('SELECT * FROM feedbacks WHERE campaign_id = :campaign_id ORDER BY submitted_at DESC');
-$feedbackQuery->execute(['campaign_id' => $campaign['id']]);
-$feedbacks = $feedbackQuery->fetchAll();
+if (is_mock_user()) {
+    $feedbacks = mock_feedbacks($campaign['id']);
+} else {
+    $db = Database::get();
+    $feedbackQuery = $db->prepare('SELECT * FROM feedbacks WHERE campaign_id = :campaign_id ORDER BY submitted_at DESC');
+    $feedbackQuery->execute(['campaign_id' => $campaign['id']]);
+    $feedbacks = $feedbackQuery->fetchAll();
+}
 
 if (!$feedbacks) {
     flash('error', tr('At least one submitted feedback is required before exporting.', 'Au moins un feedback soumis est nécessaire avant l’export.'));

@@ -3,137 +3,121 @@ require_once __DIR__ . '/includes/bootstrap.php';
 
 $pageTitle = APP_NAME;
 $pageDescription = tr(
-    'Forge helps product teams run secure review rounds with structured feedback and clean PDF reports.',
-    'Forge aide les equipes produit a piloter des cycles de revue securises avec des retours structures et des rapports PDF propres.'
+    'Forge helps product teams collect structured tester feedback, control review links, and export client-ready reports.',
+    'Forge aide les equipes produit a collecter des retours testeurs structures, controler les liens de revue et exporter des rapports prets pour le client.'
 );
-$bodyClass = 'landing-page';
+$bodyClass = 'landing-page landing-redesign';
 
-$primaryCtaUrl = is_logged_in() ? base_url('dashboard/index.php') : base_url('auth/register.php');
-$primaryCtaLabel = is_logged_in() ? tr('Open dashboard', 'Ouvrir le tableau de bord') : tr('Start free', 'Commencer gratuitement');
-$pricingPrimaryLabel = is_logged_in() ? tr('Open dashboard', 'Ouvrir le tableau de bord') : tr('Start free', 'Commencer gratuitement');
+$primaryCtaUrl = is_logged_in() ? base_url('dashboard/index.php') : (mock_auth_enabled() ? base_url('auth/login.php') : base_url('auth/register.php'));
+$primaryCtaLabel = is_logged_in() ? tr('Open dashboard', 'Ouvrir le tableau de bord') : (mock_auth_enabled() ? tr('Try demo', 'Tester la demo') : tr('Start free', 'Commencer gratuitement'));
 $supportCtaUrl = is_logged_in() ? base_url('campaigns/create.php') : base_url('auth/login.php');
-$supportCtaLabel = is_logged_in() ? tr('Create a campaign', 'Creer une campagne') : tr('Log in', 'Se connecter');
-
-$benefits = [
-    [
-        'title' => tr('Secure review links', 'Liens de revue securises'),
-        'text' => tr('Create expiring access links for every review round.', 'Creez des liens a expiration pour chaque cycle de revue.'),
-    ],
-    [
-        'title' => tr('Structured answers', 'Reponses structurees'),
-        'text' => tr('Collect feedback, missing features, suggestions, and rating in one form.', 'Collectez retour, manques, suggestions et note dans un seul formulaire.'),
-    ],
-    [
-        'title' => tr('Clean PDF export', 'Export PDF propre'),
-        'text' => tr('Share a readable report with clients and stakeholders.', 'Partagez un rapport lisible avec clients et decideurs.'),
-    ],
-];
+$supportCtaLabel = is_logged_in() ? tr('Create campaign', 'Creer une campagne') : tr('Log in', 'Se connecter');
 
 $heroSignals = [
-    tr('Secure links', 'Liens securises'),
-    tr('Structured feedback', 'Retours structures'),
-    tr('Client-ready PDF', 'PDF pret a envoyer'),
+    tr('Temporary review links', 'Liens de revue temporaires'),
+    tr('One structured form', 'Un formulaire structure'),
+    tr('PDF reports', 'Rapports PDF'),
+    tr('Owner notifications', 'Notifications proprietaire'),
 ];
 
-$features = [
+$painPoints = [
     [
-        'icon' => '<path d="M12 2l8 4v6c0 5-3.5 8.7-8 10-4.5-1.3-8-5-8-10V6l8-4Z"/><path d="m9 12 2 2 4-4"/>',
-        'title' => tr('Control every invitation', 'Controlez chaque invitation'),
-        'text' => tr('Set a review window, send one secure link per tester, and keep access under control.', 'Definissez une fenetre de revue, envoyez un lien securise par testeur et gardez l acces sous controle.'),
-        'items' => [
-            tr('Expiring links for each campaign.', 'Liens a expiration pour chaque campagne.'),
-            tr('Cleaner follow-up with fewer manual checks.', 'Suivi plus propre avec moins de verifications manuelles.'),
-            tr('A tighter frame for founders, product teams, and studios.', 'Un cadre plus net pour fondateurs, equipes produit et studios.'),
-        ],
+        'label' => tr('Scattered answers', 'Retours disperses'),
+        'title' => tr('Feedback arrives everywhere and loses context.', 'Les retours arrivent partout et perdent leur contexte.'),
+        'text' => tr('Chats, emails, screenshots, and quick notes are hard to compare when every tester uses a different format.', 'Chats, emails, captures et notes rapides deviennent difficiles a comparer quand chaque testeur utilise un format different.'),
     ],
     [
-        'icon' => '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/>',
-        'title' => tr('Standardize each response', 'Standardisez chaque retour'),
-        'text' => tr('Keep every tester on the same structure so your team can compare signals faster.', 'Gardez chaque testeur sur la meme structure pour comparer les signaux plus vite.'),
-        'items' => [
-            tr('Overall feedback, gaps, ideas, and rating.', 'Retour global, manques, idees et note.'),
-            tr('Less scattered comments in chats and docs.', 'Moins de commentaires disperses dans chats et docs.'),
-            tr('A cleaner review history in the dashboard.', 'Un historique plus propre dans le tableau de bord.'),
-        ],
+        'label' => tr('Weak access control', 'Acces peu controle'),
+        'title' => tr('Demo links stay open longer than planned.', 'Les liens de demo restent ouverts plus longtemps que prevu.'),
+        'text' => tr('A review round needs a clear window, one response per tester, and a simple way to close the loop.', 'Un cycle de revue demande une fenetre claire, une reponse par testeur et une facon simple de cloturer.'),
     ],
     [
-        'icon' => '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6"/><path d="M10 17h6"/>',
-        'title' => tr('Deliver a clearer report', 'Livrez un rapport plus clair'),
-        'text' => tr('Turn submissions into a PDF that is ready to read, present, or hand off to a client.', 'Transformez les soumissions en PDF pret a lire, presenter ou transmettre a un client.'),
-        'items' => [
-            tr('Readable export for clients and stakeholders.', 'Export lisible pour clients et decideurs.'),
-            tr('One file instead of improvised summaries.', 'Un seul fichier au lieu de resumes improvises.'),
-            tr('All tied back to the original campaign.', 'Le tout rattache a la campagne d origine.'),
-        ],
+        'label' => tr('Manual reports', 'Rapports manuels'),
+        'title' => tr('Teams rewrite the same summary after every test.', 'Les equipes reecrivent le meme resume apres chaque test.'),
+        'text' => tr('Without an exportable record, useful feedback becomes a manual presentation task instead of a repeatable workflow.', 'Sans trace exportable, le feedback utile devient une tache de presentation manuelle au lieu d un workflow repetable.'),
     ],
 ];
 
-$workflow = [
+$pillars = [
     [
-        'step' => '01',
-        'title' => tr('Create a campaign', 'Creer une campagne'),
-        'text' => tr('Add the product name, context, demo URL, and review window in a few guided fields.', 'Ajoutez le nom du produit, le contexte, l URL de demo et la fenetre de revue dans quelques champs guides.'),
+        'number' => '01',
+        'title' => tr('Create the campaign context', 'Creer le contexte de campagne'),
+        'text' => tr('Add the project name, description, demo URL, cover image, and review lifetime so testers know exactly what to evaluate.', 'Ajoutez le nom du projet, la description, l URL de demo, l image et la duree de revue pour cadrer clairement le test.'),
     ],
     [
-        'step' => '02',
-        'title' => tr('Invite testers', 'Inviter les testeurs'),
-        'text' => tr('Generate secure links and keep each invitation tied to a defined access period.', 'Generez des liens securises et gardez chaque invitation liee a une periode d acces definie.'),
+        'number' => '02',
+        'title' => tr('Invite with secure links', 'Inviter avec des liens securises'),
+        'text' => tr('Generate temporary review links that expire after the configured window or after the first submitted response.', 'Generez des liens temporaires qui expirent apres la duree configuree ou apres la premiere soumission.'),
     ],
     [
-        'step' => '03',
-        'title' => tr('Collect structured answers', 'Collecter des retours structures'),
-        'text' => tr('Capture the same critical inputs each time so your team can review faster.', 'Capturez les memes signaux critiques a chaque cycle pour permettre une relecture plus rapide.'),
+        'number' => '03',
+        'title' => tr('Collect comparable answers', 'Collecter des reponses comparables'),
+        'text' => tr('Every tester answers the same structured questions: overall feedback, missing features, improvements, and rating.', 'Chaque testeur repond aux memes questions : retour global, fonctionnalites manquantes, ameliorations et note.'),
     ],
     [
-        'step' => '04',
-        'title' => tr('Export the final report', 'Exporter le rapport final'),
-        'text' => tr('Share a clean PDF when the review round is complete.', 'Partagez un PDF propre quand le cycle de revue est termine.'),
-    ],
-];
-
-$showcaseChips = [
-    tr('Secure link', 'Lien securise'),
-    tr('24h window', 'Fenetre 24h'),
-    tr('One response', 'Une reponse'),
-];
-
-$showcaseStats = [
-    [
-        'label' => tr('Active links', 'Liens actifs'),
-        'value' => '12',
-    ],
-    [
-        'label' => tr('Responses', 'Reponses'),
-        'value' => '48',
-    ],
-    [
-        'label' => tr('Average rating', 'Note moyenne'),
-        'value' => '4.8',
+        'number' => '04',
+        'title' => tr('Export the final proof', 'Exporter la preuve finale'),
+        'text' => tr('Turn submissions into a clean PDF report that can be shared with clients, stakeholders, or the product team.', 'Transformez les soumissions en rapport PDF propre pour les clients, decideurs ou l equipe produit.'),
     ],
 ];
 
-$showcaseRows = [
-    tr('Project summary ready', 'Resume projet pret'),
-    tr('Missing features grouped', 'Fonctionnalites manquantes groupees'),
-    tr('Next actions prepared', 'Prochaines actions preparees'),
+$dashboardStats = [
+    ['value' => '12', 'label' => tr('Active links', 'Liens actifs')],
+    ['value' => '48', 'label' => tr('Responses', 'Reponses')],
+    ['value' => '4.8', 'label' => tr('Avg rating', 'Note moyenne')],
 ];
 
-$proofCards = [
+$reviewFields = [
+    tr('First name and last name', 'Prenom et nom'),
+    tr('Optional tester email', 'Email testeur optionnel'),
+    tr('Overall feedback', 'Retour global'),
+    tr('Missing features', 'Fonctionnalites manquantes'),
+    tr('Improvement suggestions', 'Suggestions d amelioration'),
+    tr('Rating from 1 to 5', 'Note de 1 a 5'),
+];
+
+$useCases = [
     [
-        'eyebrow' => tr('Workspace', 'Workspace'),
-        'title' => tr('Keep invitation, response, and export in one place.', 'Gardez invitation, reponse et export au meme endroit.'),
-        'text' => tr('Each campaign stays readable from the first link to the final report.', 'Chaque campagne reste lisible du premier lien jusqu au rapport final.'),
+        'role' => tr('Founders', 'Fondateurs'),
+        'title' => tr('Validate a product idea without losing the signal.', 'Valider une idee produit sans perdre le signal.'),
+        'text' => tr('Send one review link per tester, keep the answers in the same format, and compare objections before the next build.', 'Envoyez un lien par testeur, gardez les reponses au meme format et comparez les objections avant la prochaine version.'),
     ],
     [
-        'eyebrow' => tr('Review quality', 'Qualite de revue'),
-        'title' => tr('Reduce scattered feedback loops.', 'Reduisez les boucles de retour dispersees.'),
-        'text' => tr('Testers answer inside one frame, and your team reviews cleaner inputs.', 'Les testeurs repondent dans un seul cadre et votre equipe relit des retours plus propres.'),
+        'role' => tr('Agencies', 'Agences'),
+        'title' => tr('Collect client feedback before delivery.', 'Collecter les retours client avant livraison.'),
+        'text' => tr('Frame the demo, collect structured comments, then export a clear report that documents the review round.', 'Cadrez la demo, collectez les commentaires structures puis exportez un rapport clair qui documente la revue.'),
     ],
     [
-        'eyebrow' => tr('Client handoff', 'Transmission client'),
-        'title' => tr('Share a report that looks presentation-ready.', 'Partagez un rapport pret a etre presente.'),
-        'text' => tr('Forge helps you close the loop with a PDF that is easy to read and easy to send.', 'Forge vous aide a cloturer le cycle avec un PDF simple a lire et simple a envoyer.'),
+        'role' => tr('Product teams', 'Equipes produit'),
+        'title' => tr('Turn review sessions into a repeatable routine.', 'Transformer les sessions de revue en routine repetable.'),
+        'text' => tr('Use the same campaign flow for feature tests, beta reviews, internal QA, and stakeholder validation.', 'Utilisez le meme parcours pour les tests de fonctionnalites, betas, QA interne et validations metier.'),
     ],
+];
+
+$trustItems = [
+    [
+        'title' => tr('Prepared statements', 'Requetes preparees'),
+        'text' => tr('Database writes and reads use prepared statements through PDO.', 'Les lectures et ecritures utilisent des requetes preparees via PDO.'),
+    ],
+    [
+        'title' => tr('CSRF protection', 'Protection CSRF'),
+        'text' => tr('Sensitive forms include server-side CSRF validation.', 'Les formulaires sensibles incluent une validation CSRF cote serveur.'),
+    ],
+    [
+        'title' => tr('Single-use links', 'Liens a usage unique'),
+        'text' => tr('Review links close after expiry or after the first successful submission.', 'Les liens se ferment apres expiration ou apres la premiere soumission reussie.'),
+    ],
+    [
+        'title' => tr('Sanitized output', 'Sorties echappees'),
+        'text' => tr('Displayed user content is escaped before rendering.', 'Les contenus utilisateurs affiches sont echappes avant rendu.'),
+    ],
+];
+
+$reportItems = [
+    tr('Campaign owner and project context', 'Responsable et contexte projet'),
+    tr('Tester identity and rating', 'Identite testeur et note'),
+    tr('Overall feedback and missing features', 'Retour global et fonctionnalites manquantes'),
+    tr('Improvement suggestions ready for follow-up', 'Suggestions pretes pour le suivi'),
 ];
 
 $pricing = [
@@ -141,20 +125,18 @@ $pricing = [
         'name' => tr('Free', 'Gratuit'),
         'price' => '0',
         'suffix' => tr('/month', '/mois'),
-        'featured' => true,
         'available' => true,
         'items' => [
-            tr('3 active campaigns', '3 campagnes actives'),
-            tr('Secure review links', 'Liens de revue securises'),
-            tr('Structured responses', 'Reponses structurees'),
-            tr('PDF export with C-Y watermark', 'Export PDF avec filigrane C-Y'),
+            tr('Create review campaigns', 'Creer des campagnes de revue'),
+            tr('Generate secure temporary links', 'Generer des liens temporaires securises'),
+            tr('Collect structured feedback', 'Collecter des retours structures'),
+            tr('Export PDF reports with C-Y watermark', 'Exporter des PDF avec filigrane C-Y'),
         ],
     ],
     [
         'name' => 'Pro',
         'price' => '19',
         'suffix' => tr('/month', '/mois'),
-        'featured' => false,
         'available' => false,
         'items' => [
             tr('Unlimited campaigns', 'Campagnes illimitees'),
@@ -167,14 +149,28 @@ $pricing = [
         'name' => tr('Studio', 'Studio'),
         'price' => '49',
         'suffix' => tr('/month', '/mois'),
-        'featured' => false,
         'available' => false,
         'items' => [
             tr('Everything in Pro', 'Tout le plan Pro'),
-            tr('Multi-client workflow', 'Parcours multi-client'),
+            tr('Multi-client workflows', 'Parcours multi-client'),
             tr('Team access', 'Acces equipe'),
             tr('Priority support', 'Support prioritaire'),
         ],
+    ],
+];
+
+$faqs = [
+    [
+        'question' => tr('What is Forge for?', 'A quoi sert Forge ?'),
+        'answer' => tr('Forge is for structured product reviews: create a campaign, share secure links, collect comparable feedback, and export a PDF report.', 'Forge sert aux revues produit structurees : creer une campagne, partager des liens securises, collecter des retours comparables et exporter un rapport PDF.'),
+    ],
+    [
+        'question' => tr('Can a tester submit twice?', 'Un testeur peut-il soumettre deux fois ?'),
+        'answer' => tr('A review link is designed to close after a successful submission or after its expiration window.', 'Un lien de revue est concu pour se fermer apres une soumission reussie ou apres son expiration.'),
+    ],
+    [
+        'question' => tr('Does Forge replace user research?', 'Forge remplace-t-il la recherche utilisateur ?'),
+        'answer' => tr('No. It gives teams a cleaner operational layer for review rounds, beta feedback, client validation, and product handoff.', 'Non. Il donne aux equipes une couche operationnelle plus propre pour les revues, betas, validations client et transmissions produit.'),
     ],
 ];
 
@@ -183,208 +179,233 @@ include __DIR__ . '/templates/header.php';
 
 <?php include __DIR__ . '/templates/marketing-nav.php'; ?>
 
-<section class="hero hero-centered">
-  <div class="container">
-    <div class="hero-stage reveal visible">
-      <div class="hero-copy hero-copy-pro">
-        <a class="hero-badge" href="#features"><?= tr('Secure product review workspace', 'Espace de revue produit securise') ?></a>
-        <h1><?= tr('RUN PRODUCT REVIEWS WITH <span class="accent-word">CLARITY</span>', 'PILOTEZ VOS REVUES PRODUIT AVEC <span class="accent-word">CLARTE</span>') ?></h1>
-        <p class="hero-subcopy">
-          <?= tr('Forge helps product teams, founders, and studios invite testers, collect structured answers, and hand off a clean PDF report.', 'Forge aide les equipes produit, fondateurs et studios a inviter des testeurs, recueillir des reponses structurees et transmettre un PDF propre.') ?>
-        </p>
-        <div class="hero-actions hero-actions-centered">
-          <a class="btn btn-primary" href="<?= e($primaryCtaUrl) ?>"><?= e($primaryCtaLabel) ?></a>
-          <a class="btn btn-secondary" href="#workflow"><?= tr('See workflow', 'Voir le parcours') ?></a>
+<section class="hero hero-redesign">
+  <div class="container hero-redesign-container">
+    <div class="hero-redesign-copy reveal visible">
+      <a class="hero-badge" href="#product"><?= tr('Secure product review workspace', 'Espace securise de revue produit') ?></a>
+      <h1 class="hero-title"><?= tr('RUN PRODUCT REVIEWS WITH CLARITY', 'PILOTEZ VOS REVUES PRODUIT AVEC CLARTE') ?></h1>
+      <p class="hero-subcopy">
+        <?= tr('Forge gives product teams one calm workflow to invite testers, guide the feedback format, protect review access, and turn submissions into a client-ready PDF report.', 'Forge donne aux equipes produit un workflow clair pour inviter des testeurs, guider le format des retours, proteger l acces aux revues et transformer les soumissions en rapport PDF pret pour le client.') ?>
+      </p>
+      <div class="hero-actions hero-actions-centered">
+        <a class="btn btn-primary btn-glow" href="<?= e($primaryCtaUrl) ?>"><?= e($primaryCtaLabel) ?></a>
+        <a class="btn btn-secondary btn-square" href="#workflow"><?= tr('See the workflow', 'Voir le workflow') ?></a>
+      </div>
+      <div class="hero-proof-inline" aria-label="<?= tr('Forge capabilities', 'Capacites Forge') ?>">
+        <?php foreach ($heroSignals as $signal): ?>
+          <span><?= e($signal) ?></span>
+        <?php endforeach; ?>
+      </div>
+    </div>
+
+    <div class="hero-product-board reveal visible" aria-label="<?= tr('Product preview', 'Apercu produit') ?>">
+      <div class="board-main">
+        <div class="board-header">
+          <span><?= tr('Campaign dashboard', 'Tableau de campagne') ?></span>
+          <strong><?= tr('Spring launch review', 'Revue lancement printemps') ?></strong>
         </div>
-        <div class='hero-proof-inline' aria-label='<?= tr('Key benefits', 'Benefices cles') ?>'>
-          <?php foreach ($heroSignals as $signal): ?>
-            <span><?= e($signal) ?></span>
+        <div class="board-stats">
+          <?php foreach ($dashboardStats as $stat): ?>
+            <div><strong><?= e($stat['value']) ?></strong><span><?= e($stat['label']) ?></span></div>
           <?php endforeach; ?>
         </div>
+        <div class="board-list">
+          <div><span><?= tr('Secure link generated', 'Lien securise genere') ?></span><strong><?= tr('Active', 'Actif') ?></strong></div>
+          <div><span><?= tr('Tester feedback received', 'Retour testeur recu') ?></span><strong><?= tr('Ready', 'Pret') ?></strong></div>
+          <div><span><?= tr('PDF report export', 'Export rapport PDF') ?></span><strong><?= tr('Available', 'Disponible') ?></strong></div>
+        </div>
       </div>
+      <aside class="board-form">
+        <span><?= tr('Review form', 'Formulaire de revue') ?></span>
+        <strong><?= tr('Structured answers only', 'Reponses structurees uniquement') ?></strong>
+        <div class="board-form-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="board-rating" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+      </aside>
     </div>
   </div>
 </section>
 
-<section class="benefit-strip">
-  <div class="container">
-    <div class="benefit-grid">
-      <?php foreach ($benefits as $benefit): ?>
-        <article class="benefit-card reveal">
-          <strong><?= e($benefit['title']) ?></strong>
-          <p><?= e($benefit['text']) ?></p>
+<section class="section problem-section">
+  <div class="container split-section">
+    <div class="section-copy reveal">
+      <span class="eyebrow"><?= tr('The problem', 'Le probleme') ?></span>
+      <h2><?= tr('Product reviews become noisy when the process is not framed.', 'Les revues produit deviennent bruyantes quand le processus n est pas cadre.') ?></h2>
+      <p><?= tr('Teams often ask for feedback too late, through too many channels, and without a stable structure. Forge turns that fragile moment into a controlled review round.', 'Les equipes demandent souvent des retours trop tard, sur trop de canaux et sans structure stable. Forge transforme ce moment fragile en cycle de revue controle.') ?></p>
+    </div>
+    <div class="problem-grid">
+      <?php foreach ($painPoints as $point): ?>
+        <article class="problem-card reveal">
+          <span><?= e($point['label']) ?></span>
+          <h3><?= e($point['title']) ?></h3>
+          <p><?= e($point['text']) ?></p>
         </article>
       <?php endforeach; ?>
     </div>
   </div>
 </section>
 
-<section id="features" class="section feature-section">
+<section id="product" class="section product-section">
   <div class="container">
-    <div class="section-lead reveal">
-      <span class="eyebrow"><?= tr('Product', 'Produit') ?></span>
-      <h2><?= tr('ONE WORKSPACE FOR <span class="accent-word">REVIEWS</span>', 'UN SEUL ESPACE POUR VOS <span class="accent-word">REVUES</span>') ?></h2>
-      <p>
-        <?= tr('Forge keeps the product review cycle simple: controlled access, structured answers, readable exports.', 'Forge garde le cycle de revue produit simple : acces controle, reponses structurees et exports lisibles.') ?>
-      </p>
+    <div class="section-lead centered-lead reveal">
+      <span class="eyebrow"><?= tr('What Forge does', 'Ce que fait Forge') ?></span>
+      <h2><?= tr('One workspace for every review round.', 'Un seul espace pour chaque cycle de revue.') ?></h2>
+      <p><?= tr('From campaign setup to final export, the product keeps the important parts connected: context, invitation, response, notification, and report.', 'De la creation de campagne a l export final, le produit garde les elements importants connectes : contexte, invitation, reponse, notification et rapport.') ?></p>
     </div>
-
-    <div class="feature-grid-landing">
-      <?php foreach ($features as $feature): ?>
-        <article class="feature-card-landing reveal">
-          <div class="feature-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><?= $feature['icon'] ?></svg>
-          </div>
-          <h3><?= e($feature['title']) ?></h3>
-          <p><?= e($feature['text']) ?></p>
-          <ul class="feature-list">
-            <?php foreach ($feature['items'] as $item): ?>
-              <li><?= e($item) ?></li>
-            <?php endforeach; ?>
-          </ul>
+    <div class="pillar-grid">
+      <?php foreach ($pillars as $pillar): ?>
+        <article class="pillar-card reveal">
+          <span><?= e($pillar['number']) ?></span>
+          <h3><?= e($pillar['title']) ?></h3>
+          <p><?= e($pillar['text']) ?></p>
         </article>
       <?php endforeach; ?>
     </div>
   </div>
 </section>
 
-<section id="workflow" class="section workflow-section section-dark">
-  <div class="container">
-    <div class="workflow-shell reveal">
-      <div class="section-lead section-lead-dark">
-        <span class="eyebrow"><?= tr('Workflow', 'Parcours') ?></span>
-        <h2><?= tr('ONE REVIEW LOOP. <span class="accent-word">FOUR STEPS.</span>', 'UN CYCLE DE REVUE. <span class="accent-word">QUATRE ETAPES.</span>') ?></h2>
-        <p><?= tr('From the first invitation to the final PDF, each part of the process has a clear place.', 'De la premiere invitation au PDF final, chaque partie du processus a une place claire.') ?></p>
-      </div>
+<section id="workflow" class="section workflow-redesign-section">
+  <div class="container workflow-redesign-shell reveal">
+    <div class="workflow-redesign-copy">
+      <span class="eyebrow"><?= tr('Workflow', 'Workflow') ?></span>
+      <h2><?= tr('A clear path from first invite to final report.', 'Un parcours clair de la premiere invitation au rapport final.') ?></h2>
+      <p><?= tr('Forge is intentionally linear. Each screen answers one question: what is being reviewed, who can access it, what did testers say, and what can be shared next.', 'Forge est volontairement lineaire. Chaque ecran repond a une question : que revise-t-on, qui peut y acceder, qu ont dit les testeurs et que peut-on partager ensuite.') ?></p>
+    </div>
+    <div class="workflow-lane">
+      <?php foreach ($pillars as $pillar): ?>
+        <article>
+          <span><?= e($pillar['number']) ?></span>
+          <strong><?= e($pillar['title']) ?></strong>
+          <p><?= e($pillar['text']) ?></p>
+        </article>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
 
-      <div class="workflow-grid">
-        <?php foreach ($workflow as $item): ?>
-          <article class="workflow-card reveal">
-            <div class="workflow-step-number"><?= e($item['step']) ?></div>
-            <h3><?= e($item['title']) ?></h3>
-            <p><?= e($item['text']) ?></p>
-          </article>
+<section class="section interface-section">
+  <div class="container interface-grid">
+    <div class="interface-panel reveal">
+      <span class="eyebrow"><?= tr('Tester portal', 'Portail testeur') ?></span>
+      <h2><?= tr('Every tester answers inside the same focused frame.', 'Chaque testeur repond dans le meme cadre concentre.') ?></h2>
+      <p><?= tr('The public review page shows the project context and asks for practical feedback the product team can use immediately.', 'La page publique affiche le contexte projet et demande des retours pratiques que l equipe produit peut exploiter immediatement.') ?></p>
+      <div class="field-list">
+        <?php foreach ($reviewFields as $field): ?>
+          <span><?= e($field) ?></span>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <div class="interface-panel dark-panel reveal">
+      <span class="eyebrow"><?= tr('Owner dashboard', 'Dashboard proprietaire') ?></span>
+      <h2><?= tr('Campaign owners see links, submissions, and exports in one place.', 'Les proprietaires voient liens, soumissions et exports au meme endroit.') ?></h2>
+      <p><?= tr('The dashboard focuses on operational clarity: recent campaigns, active links, feedback count, ratings, and export actions.', 'Le dashboard privilegie la clarte operationnelle : campagnes recentes, liens actifs, nombre de retours, notes et exports.') ?></p>
+      <div class="mini-dashboard">
+        <?php foreach ($dashboardStats as $stat): ?>
+          <div><strong><?= e($stat['value']) ?></strong><span><?= e($stat['label']) ?></span></div>
         <?php endforeach; ?>
       </div>
     </div>
   </div>
 </section>
 
-<section id="proof" class="section showcase-section">
+<section class="section use-case-section">
   <div class="container">
     <div class="section-lead reveal">
-      <span class="eyebrow"><?= tr('Outputs', 'Livrables') ?></span>
-      <h2><?= tr('KEEP THE WORKSPACE CLEAN. SHARE THE <span class="accent-word">REPORT</span>.', 'GARDEZ L ESPACE NET. PARTAGEZ LE <span class="accent-word">RAPPORT</span>.') ?></h2>
-      <p><?= tr('Forge is built to help teams review faster and close the loop with a report that feels ready to send.', 'Forge est construit pour aider les equipes a relire plus vite et a cloturer le cycle avec un rapport pret a envoyer.') ?></p>
+      <span class="eyebrow"><?= tr('Who it helps', 'Pour qui') ?></span>
+      <h2><?= tr('Built for teams that need feedback they can actually compare.', 'Pense pour les equipes qui veulent des retours vraiment comparables.') ?></h2>
     </div>
-
-    <div class="showcase-layout">
-      <article class="showcase-panel reveal">
-        <div class="showcase-header">
-          <span class="showcase-kicker"><?= tr('Forge workspace', 'Workspace Forge') ?></span>
-          <strong><?= tr('One campaign, one source of truth', 'Une campagne, une seule source fiable') ?></strong>
-        </div>
-
-        <div class="workspace-preview">
-          <div class="workspace-topbar" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
-          <div class="workspace-url">forge.app/review/spring-launch</div>
-
-          <div class="workspace-body">
-            <div class="workspace-main">
-              <div class="workspace-badge-row">
-                <?php foreach ($showcaseChips as $chip): ?>
-                  <span class="workspace-badge"><?= e($chip) ?></span>
-                <?php endforeach; ?>
-              </div>
-
-              <div class="workspace-stat-grid">
-                <?php foreach ($showcaseStats as $stat): ?>
-                  <div class="workspace-stat">
-                    <span><?= e($stat['label']) ?></span>
-                    <strong><?= e($stat['value']) ?></strong>
-                  </div>
-                <?php endforeach; ?>
-              </div>
-
-              <div class="workspace-list">
-                <?php foreach ($showcaseRows as $row): ?>
-                  <div class="workspace-list-row">
-                    <span><?= e($row) ?></span>
-                    <strong><?= tr('Ready', 'Pret') ?></strong>
-                  </div>
-                <?php endforeach; ?>
-              </div>
-            </div>
-
-            <div class="workspace-sheet">
-              <span class="workspace-sheet-kicker"><?= tr('PDF report', 'Rapport PDF') ?></span>
-              <strong><?= tr('Client-ready summary', 'Resume pret pour le client') ?></strong>
-              <div class="workspace-sheet-lines" aria-hidden="true">
-                <span class="workspace-sheet-line is-long"></span>
-                <span class="workspace-sheet-line"></span>
-                <span class="workspace-sheet-line"></span>
-                <span class="workspace-sheet-line is-short"></span>
-              </div>
-              <div class="workspace-watermark">F</div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <div class="proof-stack">
-        <?php foreach ($proofCards as $card): ?>
-          <article class="proof-card reveal">
-            <span class="proof-card-kicker"><?= e($card['eyebrow']) ?></span>
-            <h3><?= e($card['title']) ?></h3>
-            <p><?= e($card['text']) ?></p>
-          </article>
-        <?php endforeach; ?>
-      </div>
+    <div class="use-case-grid">
+      <?php foreach ($useCases as $case): ?>
+        <article class="use-case-card reveal">
+          <span><?= e($case['role']) ?></span>
+          <h3><?= e($case['title']) ?></h3>
+          <p><?= e($case['text']) ?></p>
+        </article>
+      <?php endforeach; ?>
     </div>
   </div>
 </section>
 
-<section id="pricing" class="section pricing-section">
+<section id="proof" class="section report-section">
+  <div class="container report-grid">
+    <div class="report-copy reveal">
+      <span class="eyebrow"><?= tr('PDF reports', 'Rapports PDF') ?></span>
+      <h2><?= tr('Close the review round with a clean deliverable.', 'Cloturez la revue avec un livrable propre.') ?></h2>
+      <p><?= tr('Instead of rewriting tester notes by hand, export a readable report that documents who responded, what they said, and what should be improved.', 'Au lieu de reecrire les notes testeurs a la main, exportez un rapport lisible qui documente qui a repondu, ce qui a ete dit et ce qui doit etre ameliore.') ?></p>
+      <ul class="check-list">
+        <?php foreach ($reportItems as $item): ?>
+          <li><?= e($item) ?></li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+    <div class="report-sheet reveal" aria-label="<?= tr('PDF report preview', 'Apercu rapport PDF') ?>">
+      <span>Forge report</span>
+      <h3><?= tr('Spring launch review', 'Revue lancement printemps') ?></h3>
+      <div class="report-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <strong>C-Y</strong>
+    </div>
+  </div>
+</section>
+
+<section class="section trust-section">
   <div class="container">
-    <div class="section-lead section-lead-pricing reveal">
+    <div class="section-lead centered-lead reveal">
+      <span class="eyebrow"><?= tr('Trust layer', 'Couche de confiance') ?></span>
+      <h2><?= tr('The core workflow is designed around controlled access.', 'Le coeur du workflow est pense autour d un acces controle.') ?></h2>
+    </div>
+    <div class="trust-grid">
+      <?php foreach ($trustItems as $item): ?>
+        <article class="trust-card reveal">
+          <h3><?= e($item['title']) ?></h3>
+          <p><?= e($item['text']) ?></p>
+        </article>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="section pricing-redesign-section">
+  <div class="container">
+    <div class="section-lead centered-lead reveal">
       <span class="eyebrow"><?= tr('Pricing', 'Tarifs') ?></span>
-      <h2><?= tr('START WITH FORGE. SCALE WHEN <span class="accent-word">YOU NEED MORE.</span>', 'COMMENCEZ AVEC FORGE. EVOLUEZ QUAND <span class="accent-word">IL LE FAUT.</span>') ?></h2>
-      <p><?= tr('The free workspace is ready today. Pro and Studio stay prepared until they open publicly.', 'L espace gratuit est pret des aujourd hui. Pro et Studio restent prets jusqu a leur ouverture publique.') ?></p>
+      <h2><?= tr('Start free, then scale the review workflow.', 'Commencez gratuitement, puis faites evoluer le workflow.') ?></h2>
+      <p><?= tr('The free workspace is available today. Pro and Studio are prepared for larger teams and heavier review operations.', 'L espace gratuit est disponible aujourd hui. Pro et Studio sont prevus pour les equipes plus larges et les revues plus intensives.') ?></p>
     </div>
-
     <div class="pricing-grid pricing-grid-editorial">
-      <?php foreach ($pricing as $plan): ?>
+      <?php foreach ($pricing as $index => $plan): ?>
         <?php $isAvailable = !empty($plan['available']); ?>
-        <article class="pricing-card pricing-card-editorial <?= $plan['featured'] ? 'featured' : '' ?> reveal">
+        <article class="pricing-card pricing-card-editorial <?= $index === 0 ? 'featured' : '' ?> reveal">
           <div class="pricing-top">
             <span class="badge"><?= e($plan['name']) ?></span>
-            <span class="pricing-status <?= $isAvailable ? 'is-open' : 'is-locked' ?>">
-              <?= $isAvailable ? tr('Open now', 'Ouverte') : tr('Locked', 'Verrouillee') ?>
-            </span>
+            <span class="pricing-status <?= $isAvailable ? 'is-open' : 'is-locked' ?>"><?= $isAvailable ? tr('Open now', 'Ouvert') : tr('Coming soon', 'Bientot') ?></span>
           </div>
-
-          <div class="pricing-price-row">
-            <span class="price">$<?= e($plan['price']) ?></span>
-            <span class="price-subtle"><?= e($plan['suffix']) ?></span>
-          </div>
-
+          <div class="pricing-price-row"><span class="price">$<?= e($plan['price']) ?></span><span class="price-subtle"><?= e($plan['suffix']) ?></span></div>
           <ul class="pricing-list">
             <?php foreach ($plan['items'] as $item): ?>
               <li><span>+</span><span><?= e($item) ?></span></li>
             <?php endforeach; ?>
           </ul>
-
           <?php if ($isAvailable): ?>
-            <a class="btn btn-primary btn-block" href="<?= e($primaryCtaUrl) ?>"><?= e($pricingPrimaryLabel) ?></a>
-            <p class="pricing-lock-note small-note"><?= tr('Available today.', 'Disponible des aujourd hui.') ?></p>
+            <a class="btn btn-primary btn-block btn-glow" href="<?= e($primaryCtaUrl) ?>"><?= e($primaryCtaLabel) ?></a>
           <?php else: ?>
-            <button class="btn btn-secondary btn-block is-disabled" type="button" disabled aria-disabled="true"><?= tr('Coming soon', 'Bientot disponible') ?></button>
-            <p class="pricing-lock-note small-note"><?= tr('This offer will open later.', 'Cette offre sera ouverte plus tard.') ?></p>
+            <button class="btn btn-secondary btn-block" type="button" disabled><?= tr('Not open yet', 'Pas encore ouvert') ?></button>
           <?php endif; ?>
+        </article>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<section class="section faq-section">
+  <div class="container faq-grid">
+    <div class="section-copy reveal">
+      <span class="eyebrow"><?= tr('Questions', 'Questions') ?></span>
+      <h2><?= tr('What visitors should understand before they start.', 'Ce que les visiteurs doivent comprendre avant de commencer.') ?></h2>
+    </div>
+    <div class="faq-list">
+      <?php foreach ($faqs as $faq): ?>
+        <article class="faq-card reveal">
+          <h3><?= e($faq['question']) ?></h3>
+          <p><?= e($faq['answer']) ?></p>
         </article>
       <?php endforeach; ?>
     </div>
@@ -396,11 +417,11 @@ include __DIR__ . '/templates/header.php';
     <div class="framed-cta reveal">
       <div class="framed-cta-content">
         <span class="eyebrow"><?= tr('Start with Forge', 'Commencer avec Forge') ?></span>
-        <h2><?= tr('SET UP YOUR NEXT <span class="accent-word">REVIEW</span> IN MINUTES.', 'LANCEZ VOTRE PROCHAINE <span class="accent-word">REVUE</span> EN QUELQUES MINUTES.') ?></h2>
-        <p><?= tr('Open your workspace, invite testers, and keep the whole review cycle organized from the first link to the final report.', 'Ouvrez votre espace, invitez des testeurs et gardez tout le cycle de revue organise du premier lien jusqu au rapport final.') ?></p>
+        <h2><?= tr('Create your next review campaign in minutes.', 'Creez votre prochaine campagne de revue en quelques minutes.') ?></h2>
+        <p><?= tr('Set the context, generate a secure link, collect structured feedback, and export the report when the round is complete.', 'Definissez le contexte, generez un lien securise, collectez des retours structures et exportez le rapport quand la revue est terminee.') ?></p>
         <div class="hero-actions hero-actions-centered">
-          <a class="btn btn-primary" href="<?= e($primaryCtaUrl) ?>"><?= e($primaryCtaLabel) ?></a>
-          <a class="btn btn-secondary" href="<?= e($supportCtaUrl) ?>"><?= e($supportCtaLabel) ?></a>
+          <a class="btn btn-primary btn-glow" href="<?= e($primaryCtaUrl) ?>"><?= e($primaryCtaLabel) ?></a>
+          <a class="btn btn-secondary btn-square" href="<?= e($supportCtaUrl) ?>"><?= e($supportCtaLabel) ?></a>
         </div>
       </div>
     </div>

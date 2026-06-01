@@ -1,6 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&display=swap');
+@font-face {
+  font-family: 'Khand';
+  src: url('../fonts/khand/Khand-Variable.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../fonts/space-grotesk/SpaceGrotesk-Variable.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
+  --font-display: 'Khand', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
   --brand-50: #eff6ff;
   --brand-100: #dbeafe;
   --brand-200: #bfdbfe;
@@ -47,7 +63,7 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  font-family: 'Geist', system-ui, sans-serif;
+  font-family: var(--font-body);
   background:
     radial-gradient(circle at top left, rgba(59, 130, 246, 0.18), transparent 28%),
     radial-gradient(circle at right 10%, rgba(56, 189, 248, 0.12), transparent 22%),
@@ -87,11 +103,12 @@ button { cursor: pointer; }
   color: var(--brand-600);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   text-transform: uppercase;
 }
 [data-theme="dark"] .eyebrow { color: #93c5fd; }
-h1, h2, h3, h4 { margin: 0; line-height: 1.05; letter-spacing: -0.04em; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.05; letter-spacing: 0; }
+h1, h2 { font-family: var(--font-display); font-weight: 600; }
 h1 { font-size: clamp(2.7rem, 6vw, 5.2rem); }
 h2 { font-size: clamp(2rem, 4vw, 3rem); }
 h3 { font-size: 1.125rem; }
@@ -124,7 +141,7 @@ p { margin: 0; color: var(--text-soft); }
   align-items: center;
   gap: 12px;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 .logo-mark,
 .profile-avatar {
@@ -308,7 +325,7 @@ p { margin: 0; color: var(--text-soft); }
   border-bottom: 1px solid var(--border);
 }
 .metric:last-child { border-bottom: 0; }
-.metric strong { font-size: 1.4rem; letter-spacing: -0.03em; }
+.metric strong { font-size: 1.4rem; letter-spacing: 0; }
 
 .features-grid,
 .testimonial-grid,
@@ -372,7 +389,7 @@ p { margin: 0; color: var(--text-soft); }
 .price {
   font-size: 2.8rem;
   font-weight: 800;
-  letter-spacing: -0.05em;
+  letter-spacing: 0;
 }
 .price-subtle { color: var(--text-faint); }
 .pricing-list,
@@ -527,6 +544,18 @@ p { margin: 0; color: var(--text-soft); }
   background: var(--surface-3);
 }
 .sidebar-link-muted { margin-top: 18px; color: var(--text-faint); }
+.logout-form,
+.sidebar-logout-form {
+  margin: 0;
+}
+.sidebar-logout-form .sidebar-link {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
 .dashboard-main {
   padding: 32px;
 }
@@ -542,9 +571,9 @@ p { margin: 0; color: var(--text-soft); }
 .stat-value {
   font-size: 2rem;
   font-weight: 800;
-  letter-spacing: -0.05em;
+  letter-spacing: 0;
 }
-.stat-label { color: var(--text-faint); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+.stat-label { color: var(--text-faint); font-size: 13px; text-transform: uppercase; letter-spacing: 0; }
 .dashboard-grid { grid-template-columns: 1.1fr 0.9fr; }
 .table-shell { overflow: hidden; }
 .table-header {
@@ -567,7 +596,7 @@ th {
   font-size: 12px;
   color: var(--text-faint);
   text-transform: uppercase;
-  letter-spacing: .08em;
+  letter-spacing: 0;
 }
 .empty-state {
   text-align: center;

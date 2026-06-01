@@ -3,18 +3,24 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_auth();
 
-$db = Database::get();
 $activePage = 'exports';
-$statement = $db->prepare('
+
+if (is_mock_user()) {
+    $campaigns = mock_campaigns();
+} else {
+    $db = Database::get();
+    $statement = $db->prepare('
     SELECT c.*, (SELECT COUNT(*) FROM feedbacks WHERE campaign_id = c.id) AS feedback_count
     FROM campaigns c
     WHERE c.user_id = :user_id
     ORDER BY c.created_at DESC
 ');
-$statement->execute(['user_id' => current_user_id()]);
-$campaigns = $statement->fetchAll();
+    $statement->execute(['user_id' => current_user_id()]);
+    $campaigns = $statement->fetchAll();
+}
 
 $pageTitle = tr('PDF exports', 'Exports PDF');
+$bodyClass = 'dashboard-page';
 include __DIR__ . '/../templates/header.php';
 ?>
 

@@ -3,10 +3,14 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_auth();
 
-$db = Database::get();
 $activePage = 'campaigns';
 $flash = pull_flash();
-$statement = $db->prepare('
+
+if (is_mock_user()) {
+    $campaigns = mock_campaigns();
+} else {
+    $db = Database::get();
+    $statement = $db->prepare('
     SELECT c.*,
       (SELECT COUNT(*) FROM feedbacks WHERE campaign_id = c.id) AS feedback_count,
       (SELECT COUNT(*) FROM invitations WHERE campaign_id = c.id AND used = FALSE AND expires_at > NOW()) AS active_links,
@@ -15,10 +19,12 @@ $statement = $db->prepare('
     WHERE c.user_id = :user_id
     ORDER BY c.created_at DESC
 ');
-$statement->execute(['user_id' => current_user_id()]);
-$campaigns = $statement->fetchAll();
+    $statement->execute(['user_id' => current_user_id()]);
+    $campaigns = $statement->fetchAll();
+}
 
 $pageTitle = tr('Campaigns', 'Campagnes');
+$bodyClass = 'dashboard-page';
 include __DIR__ . '/../templates/header.php';
 ?>
 

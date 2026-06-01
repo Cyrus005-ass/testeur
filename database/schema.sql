@@ -64,7 +64,7 @@ CREATE INDEX IF NOT EXISTS idx_campaigns_user_id ON campaigns(user_id);
 CREATE INDEX IF NOT EXISTS idx_invitations_campaign_id ON invitations(campaign_id);
 CREATE INDEX IF NOT EXISTS idx_invitations_token ON invitations(token);
 CREATE INDEX IF NOT EXISTS idx_feedbacks_campaign_id ON feedbacks(campaign_id);
-CREATE INDEX IF NOT EXISTS idx_feedbacks_invitation_id ON feedbacks(invitation_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_feedbacks_invitation_id_unique ON feedbacks(invitation_id);
 
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$

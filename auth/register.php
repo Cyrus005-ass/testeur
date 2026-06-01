@@ -32,6 +32,11 @@ if (is_post()) {
     }
 
     if (!$errors) {
+        if (mock_auth_enabled()) {
+            flash('success', tr('Use the demo account to explore the local workspace.', 'Utilisez le compte demo pour explorer l espace local.'));
+            redirect_to('auth/login.php');
+        }
+
         $db = Database::get();
         $check = $db->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
         $check->execute(['email' => $email]);
@@ -57,9 +62,12 @@ if (is_post()) {
 
 $pageTitle = tr('Create account', 'Créer un compte');
 $pageDescription = tr('Create a Forge account.', 'Créer un compte Forge.');
+$bodyClass = 'auth-fixed-page auth-nav-page';
 include __DIR__ . '/../templates/header.php';
 $flash = $errors ? ['type' => 'error', 'message' => implode(' ', $errors)] : ($notice ?? ['type' => '', 'message' => '']);
 ?>
+
+<?php include __DIR__ . '/../templates/auth-nav.php'; ?>
 
 <div class="auth-shell">
   <div class="container">
@@ -77,6 +85,12 @@ $flash = $errors ? ['type' => 'error', 'message' => implode(' ', $errors)] : ($n
       <div class="auth-panel">
         <h2><?= tr('Create your account', 'Créer votre compte') ?></h2>
         <p style="margin-top:10px;"><?= tr('Start collecting structured tester feedback in minutes.', 'Commencez à collecter des retours testeurs structurés en quelques minutes.') ?></p>
+        <?php if (mock_auth_enabled()): ?>
+          <div class="alert alert-success" style="margin-top:18px; margin-bottom:0;">
+            <?= tr('Local demo is available on the login page:', 'La demo locale est disponible sur la page connexion :') ?>
+            <strong><?= e(MOCK_USER_EMAIL) ?></strong> / <strong><?= e(MOCK_USER_PASSWORD) ?></strong>
+          </div>
+        <?php endif; ?>
         <?php include __DIR__ . '/../templates/flash.php'; ?>
         <form method="post" class="form-grid" style="margin-top:22px;">
           <?= csrf_field('register') ?>

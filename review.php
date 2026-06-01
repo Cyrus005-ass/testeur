@@ -1,12 +1,33 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 
-$db = Database::get();
 $token = sanitize_text($_GET['token'] ?? '');
 $errors = [];
 $submitted = false;
 
-$statement = $db->prepare('
+if (mock_auth_enabled() && str_starts_with($token, 'mock-')) {
+    $invitation = null;
+
+    foreach (mock_invitations() as $mockInvitation) {
+        if ($mockInvitation['token'] === $token) {
+            $campaign = mock_campaign($mockInvitation['campaign_id']);
+            $owner = mock_user();
+            $invitation = array_merge($mockInvitation, [
+                'name' => $campaign['name'] ?? '',
+                'description' => $campaign['description'] ?? '',
+                'demo_url' => $campaign['demo_url'] ?? null,
+                'cover_image' => $campaign['cover_image'] ?? null,
+                'link_expiration_hours' => $campaign['link_expiration_hours'] ?? LINK_EXPIRY_HOURS,
+                'owner_firstname' => $owner['firstname'],
+                'owner_lastname' => $owner['lastname'],
+                'owner_email' => $owner['email'],
+            ]);
+            break;
+        }
+    }
+} else {
+    $db = Database::get();
+    $statement = $db->prepare('
     SELECT i.*, c.name, c.description, c.demo_url, c.cover_image, c.link_expiration_hours, u.firstname AS owner_firstname, u.lastname AS owner_lastname, u.email AS owner_email
     FROM invitations i
     JOIN campaigns c ON c.id = i.campaign_id
@@ -14,8 +35,9 @@ $statement = $db->prepare('
     WHERE i.token = :token
     LIMIT 1
 ');
-$statement->execute(['token' => $token]);
-$invitation = $statement->fetch();
+    $statement->execute(['token' => $token]);
+    $invitation = $statement->fetch();
+}
 
 $isInvalid = !$invitation;
 $isExpired = $invitation && strtotime((string) $invitation['expires_at']) < time();
@@ -45,39 +67,58 @@ if (is_post() && !$isInvalid && !$isExpired && !$isUsed) {
     }
 
     if (!$errors) {
+        if (mock_auth_enabled() && str_starts_with($token, 'mock-')) {
+            $submitted = true;
+            $isUsed = true;
+        } else {
         $db->beginTransaction();
         try {
-            $insert = $db->prepare('INSERT INTO feedbacks (invitation_id, campaign_id, firstname, lastname, email, overall_feedback, missing_features, improvements, rating) VALUES (:invitation_id, :campaign_id, :firstname, :lastname, :email, :overall_feedback, :missing_features, :improvements, :rating) RETURNING *');
-            $insert->execute([
-                'invitation_id' => $invitation['id'],
-                'campaign_id' => $invitation['campaign_id'],
-                'firstname' => $firstname,
-                'lastname' => $lastname,
-                'email' => $email !== '' ? $email : null,
-                'overall_feedback' => $overall,
-                'missing_features' => $missing !== '' ? $missing : null,
-                'improvements' => $improvements !== '' ? $improvements : null,
-                'rating' => $rating,
-            ]);
-            $feedback = $insert->fetch();
-            $update = $db->prepare('UPDATE invitations SET used = TRUE, used_at = NOW(), tester_email = :tester_email WHERE id = :id');
-            $update->execute([
+            $claim = $db->prepare('
+                UPDATE invitations
+                SET used = TRUE, used_at = NOW(), tester_email = :tester_email
+                WHERE id = :id AND used = FALSE AND expires_at > NOW()
+                RETURNING id
+            ');
+            $claim->execute([
                 'tester_email' => $email !== '' ? $email : null,
                 'id' => $invitation['id'],
             ]);
-            $db->commit();
 
-            send_feedback_notification([
-                'firstname' => $invitation['owner_firstname'],
-                'lastname' => $invitation['owner_lastname'],
-                'email' => $invitation['owner_email'],
-            ], $invitation, $feedback ?: []);
+            if (!$claim->fetch()) {
+                $db->rollBack();
+                $isUsed = true;
+                $errors[] = tr('This evaluation link is no longer available.', 'Ce lien d’évaluation n’est plus disponible.');
+            } else {
+                $insert = $db->prepare('INSERT INTO feedbacks (invitation_id, campaign_id, firstname, lastname, email, overall_feedback, missing_features, improvements, rating) VALUES (:invitation_id, :campaign_id, :firstname, :lastname, :email, :overall_feedback, :missing_features, :improvements, :rating) RETURNING *');
+                $insert->execute([
+                    'invitation_id' => $invitation['id'],
+                    'campaign_id' => $invitation['campaign_id'],
+                    'firstname' => $firstname,
+                    'lastname' => $lastname,
+                    'email' => $email !== '' ? $email : null,
+                    'overall_feedback' => $overall,
+                    'missing_features' => $missing !== '' ? $missing : null,
+                    'improvements' => $improvements !== '' ? $improvements : null,
+                    'rating' => $rating,
+                ]);
+                $feedback = $insert->fetch();
+                $db->commit();
 
-            $submitted = true;
-            $isUsed = true;
+                send_feedback_notification([
+                    'firstname' => $invitation['owner_firstname'],
+                    'lastname' => $invitation['owner_lastname'],
+                    'email' => $invitation['owner_email'],
+                ], $invitation, $feedback ?: []);
+
+                $submitted = true;
+                $isUsed = true;
+            }
         } catch (Throwable $exception) {
-            $db->rollBack();
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
             $errors[] = tr('We could not save your feedback. Please try again.', 'Nous n’avons pas pu enregistrer votre retour. Veuillez réessayer.');
+        }
         }
     }
 }

@@ -3,7 +3,6 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_auth();
 
-$db = Database::get();
 $activePage = 'campaigns';
 $campaignId = $_GET['id'] ?? '';
 $campaign = owned_campaign($campaignId);
@@ -19,6 +18,12 @@ if (is_post()) {
         redirect_to('campaigns/invite.php?id=' . urlencode($campaign['id']));
     }
 
+    if (is_mock_user()) {
+        flash('success', tr('Demo mode: secure link generated in the preview list.', 'Mode demo : lien securise genere dans la liste d apercu.'));
+        redirect_to('campaigns/invite.php?id=' . urlencode($campaign['id']));
+    }
+
+    $db = Database::get();
     $token = generate_invitation_token();
     $expiresAt = date('Y-m-d H:i:sP', strtotime('+' . (int) $campaign['link_expiration_hours'] . ' hours'));
     $statement = $db->prepare('INSERT INTO invitations (campaign_id, token, expires_at) VALUES (:campaign_id, :token, :expires_at)');
@@ -31,11 +36,17 @@ if (is_post()) {
     redirect_to('campaigns/invite.php?id=' . urlencode($campaign['id']));
 }
 
-$list = $db->prepare('SELECT * FROM invitations WHERE campaign_id = :campaign_id ORDER BY created_at DESC');
-$list->execute(['campaign_id' => $campaign['id']]);
-$invitations = $list->fetchAll();
+if (is_mock_user()) {
+    $invitations = mock_invitations($campaign['id']);
+} else {
+    $db = Database::get();
+    $list = $db->prepare('SELECT * FROM invitations WHERE campaign_id = :campaign_id ORDER BY created_at DESC');
+    $list->execute(['campaign_id' => $campaign['id']]);
+    $invitations = $list->fetchAll();
+}
 $flash = pull_flash();
 $pageTitle = tr('Generate links', 'Générer des liens');
+$bodyClass = 'dashboard-page';
 include __DIR__ . '/../templates/header.php';
 ?>
 
