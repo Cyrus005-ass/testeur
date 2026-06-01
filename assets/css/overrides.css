@@ -3091,3 +3091,30 @@ body:not(.auth-fixed-page) {
     min-width: 620px;
   }
 }
+
+@media (max-width: 768px) {
+  .landing-redesign .hero-actions,
+  .landing-redesign .framed-cta-content .hero-actions {
+    width: auto;
+    max-width: 100%;
+    justify-content: center;
+  }
+
+  .landing-redesign .hero-actions .btn,
+  .landing-redesign .framed-cta-content .hero-actions .btn {
+    width: auto;
+    min-width: min(176px, 100%);
+    max-width: 230px;
+    padding-inline: 14px;
+    flex: 0 1 auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .landing-redesign .hero-actions .btn,
+  .landing-redesign .framed-cta-content .hero-actions .btn {
+    min-width: min(152px, 100%);
+    max-width: 202px;
+    font-size: 0.86rem;
+  }
+}
